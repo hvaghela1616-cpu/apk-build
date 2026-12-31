@@ -44,3 +44,23 @@ jobs:
         with:
           name: app-debug-apk
           path: "**/app/build/outputs/apk/debug/*.apk"
+          yaml
+18 lines
+  - name: Build Debug APK
+    run: |
+      GRADLEW=$(find . -maxdepth 4 -name "gradlew" | head -n 1)
+      PROJECT_DIR=$(dirname "$GRADLEW")
+      cd "$PROJECT_DIR"
+      chmod +x gradlew
+
+      if [ ! -f "gradle/wrapper/gradle-wrapper.jar" ]; then
+        mkdir -p gradle/wrapper
+        curl -sSL -o gradle/wrapper/gradle-wrapper.jar \
+          "https://raw.githubusercontent.com/gradle/gradle/master/gradle/wrapper/gradle-wrapper.jar" || true
+      fi
+
+      if [ ! -s "gradle/wrapper/gradle-wrapper.jar" ]; then
+        gradle wrapper --gradle-version 8.7 --distribution-type bin
+      fi
+
+      ./gradlew assembleDebug --no-daemon
